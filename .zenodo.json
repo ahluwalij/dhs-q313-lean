@@ -1,0 +1,20 @@
+{
+  "title": "A rectangle-free bound by column-local deletion (Lean 4 formalization and preprint)",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "Machine-checked Lean 4.33.1 formalization and companion preprint proving z(q^2+1, q^2+q+1; 2, 2) <= (q^2+1)(q+1) for every integer q >= 5, resolving Question 3.13 of Damásdi, Héger, and Szőnyi (2013) without assuming the existence of a projective plane of order q. Verified with zero sorrys, standard Lean axioms only ([propext, Classical.choice, Quot.sound]), and independent kernel replay via leanchecker --fresh.",
+  "creators": [
+    {
+      "name": "Ahluwalia, Jasdeep"
+    }
+  ],
+  "keywords": [
+    "Zarankiewicz problem",
+    "extremal combinatorics",
+    "C4-free bipartite graphs",
+    "Lean 4",
+    "formal verification",
+    "Mathlib"
+  ],
+  "license": "MIT"
+}
