@@ -41,6 +41,9 @@ The proof applies row deletion twice:
 
 | Path | Description |
 |---|---|
+| [`Challenge.lean`](Challenge.lean) | Definition-free Palomar Challenge specification (`DHS.Palomar.allOrders`, `DHS.Palomar.exact_strip_q5`) using only standard Mathlib primitives. |
+| [`Solution.lean`](Solution.lean) | Palomar Solution connecting the Challenge statements to the full proofs in `lean/AllOrders.lean` and `lean/DHS.lean`. |
+| [`comparator.json`](comparator.json) & [`formalization.yaml`](formalization.yaml) | Palomar Registry Comparator specification and `formalization.yaml` v0.4 metadata. |
 | [`lean/DHS.lean`](lean/DHS.lean) | Core definitions (`Binary`, `NoRectangle`, `deg`, `hit`, `LinearRows`), basic pair counts, and exact order-5 strip theorem (`DHS.exact_strip`). |
 | [`lean/General.lean`](lean/General.lean) | Weighted row-deletion excess bound (`DHS.surplus`: $2R \le q - 2$), accounting lemmas, small orders $5 \le q \le 9$ (`DHS.smallOrders`), and the scalar-relaxation obstruction at $q \ge 10$ (`DHS.scalarBoundary`). |
 | [`lean/AllOrders.lean`](lean/AllOrders.lean) | Column-local deletion (`Near.localNet`, `Near.pointwise`), exceptional column concentration (`Near.numerous`, `Near.concentration`), core incidence contradiction (`Near.collisions`), and the main theorem `DHS.allOrders`. |
@@ -48,15 +51,15 @@ The proof applies row deletion twice:
 
 ## Verification
 
-Requires [elan](https://github.com/leanprover/elan) (toolchain `leanprover/lean4:v4.33.1`).
+Requires [elan](https://github.com/leanprover/elan) (toolchain `leanprover/lean4:v4.36.0`).
 
 ```bash
 lake exe cache get
 lake build
-lake env leanchecker --fresh AllOrders
+lake env leanchecker --fresh Solution
 ```
 
-CI runs `lake build`, verifies zero warnings with `-DwarningAsError=true`, checks that `#print axioms` reports only `[propext, Classical.choice, Quot.sound]`, and executes `lake env leanchecker --fresh AllOrders`.
+CI runs `lake build`, verifies zero warnings with `-DwarningAsError=true`, checks that `#print axioms` reports only `[propext, Classical.choice, Quot.sound]`, executes `lake env leanchecker --fresh Solution`, and runs Palomar's full Comparator + independent second-kernel mechanical preflight (`PalomarRegistry/PalomarSubmission`).
 
 ## Citation
 

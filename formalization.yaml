@@ -1,0 +1,165 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Rectangle-Free Matrices at Near-Plane Dimensions (Damásdi–Héger–Szőnyi Question 3.13 for All Orders q >= 5)"
+  description: >-
+    A Lean 4 and Mathlib proof resolving Question 3.13 of Damásdi, Héger, and
+    Szőnyi (2013) for every integer order q >= 5 without assuming the existence
+    of a projective plane of order q. Using only standard Mathlib primitives
+    (zero custom definitions in Challenge.lean), DHS.Palomar.allOrders proves
+    that every rectangle-free (K_{2,2}-free) 0-1 matrix of size
+    (q^2 + 1) x (q^2 + q + 1) contains at most q(q^2 + q + 1) + 1 ones. The
+    proof uses a uniform column-local deletion argument on a non-low row core
+    and forces high-degree rows onto two columns, avoiding finite case
+    enumeration, SAT certificates, or graph censuses. In addition,
+    DHS.Palomar.exact_strip_q5 establishes the exact Zarankiewicz strip
+    z(t, 31) = 6t for 26 <= t <= 31 by combining the order-5 upper bound with
+    the cyclic difference set {0, 1, 3, 8, 12, 18} mod 31.
+  authors:
+    - name: "Jasdeep Ahluwalia"
+      github: "ahluwalij"
+  license: "MIT"
+  responsible_maintainers:
+    - name: "Jasdeep Ahluwalia"
+      github: "ahluwalij"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C35", "05B25", "68V20"]
+
+sources:
+  - title: "Rectangle-Free Matrices at Near-Plane Dimensions: Resolving Question 3.13 of Damásdi, Héger, and Szőnyi for All Orders q >= 5"
+    authors:
+      - "Jasdeep Ahluwalia"
+    id: "https://github.com/ahluwalij/dhs-q313-lean"
+    type: "original-proof"
+    location: "paper/dhs-q313.tex"
+    relationship: "other"
+    note: >-
+      Original column-local deletion proof of Theorem 1 (DHS.Palomar.allOrders)
+      for every integer order q >= 5 and accompanying LaTeX manuscript first
+      presented in this repository, together with the order-5 exact strip
+      DHS.Palomar.exact_strip_q5.
+  - title: "The Zarankiewicz problem, cages, and geometries"
+    authors:
+      - "Gábor Damásdi"
+      - "Tamás Héger"
+      - "Tamás Szőnyi"
+    id: "Ann. Univ. Sci. Budapest. Eötvös Sect. Math. 56 (2013), 3-37"
+    type: "article"
+    relationship: "background"
+    note: "Poses Question 3.13 asking whether z(q^2 + 1, q^2 + q + 1) <= q(q^2 + q + 1) + 1."
+  - title: "Exact values for some unbalanced Zarankiewicz numbers"
+    authors:
+      - "Guantao Chen"
+      - "Daniel Horsley"
+      - "Adam Mammoliti"
+    id: "https://doi.org/10.1002/jgt.23069"
+    type: "article"
+    relationship: "background"
+    note: "Proves the general upper bound z(q^2 + 1, q^2 + q + 1) <= q(q^2 + q + 1) + 1 + floor((q - 2) / 2)."
+  - title: "Improved upper bounds on Zarankiewicz numbers"
+    authors:
+      - "S. Davies"
+      - "P. Gill"
+      - "Daniel Horsley"
+    id: "https://doi.org/10.1016/j.disc.2025.114924"
+    type: "article"
+    relationship: "background"
+    note: "Recent peer-reviewed survey and bounds on unbalanced Zarankiewicz numbers."
+  - title: "Rectangle-free matrices with fifty rows"
+    authors:
+      - "Y. Shmalo"
+    id: "https://doi.org/10.5281/zenodo.24645933"
+    type: "paper"
+    relationship: "background"
+    note: "Independent 2026 preprint treating the single order q = 7."
+  - title: "Exact Zarankiewicz numbers one above three plane orders"
+    authors:
+      - "Y. Yan"
+    id: "https://doi.org/10.5281/zenodo.23292090"
+    type: "paper"
+    relationship: "background"
+    note: "Independent 2026 preprint treating orders q <= 9."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Formalizes the complete proof of Theorem 1 (DHS.Palomar.allOrders) for all
+    integers q >= 5 and arbitrary finite index types I, J with |I| = q^2 + 1
+    and |J| = q^2 + q + 1, as well as the exact order-5 strip theorem
+    DHS.Palomar.exact_strip_q5 for 26 <= t <= 31. The repository also contains
+    supplementary small-order bounds (DHS.smallOrders, DHS.scalarBoundary in
+    lean/General.lean) not listed in comparator.json. Corollary 2 of the
+    accompanying manuscript (the general strip z(m, q^2 + q + 1) = m(q + 1) for
+    q^2 + 1 <= m <= q^2 + q + 1 when a projective plane of order q exists) is
+    an immediate row-deletion consequence of Theorem 1 and is formalized in the
+    q = 5 instance DHS.Palomar.exact_strip_q5.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Frontier LLM coding and reasoning agents"]
+      framework: "Human-directed iterative proof search and Lean 4 formalization"
+      tool_setup: >-
+        Lean 4.36.0 with Mathlib v4.36.0; standard tactics (linarith, nlinarith,
+        omega, ring, simp, decide +kernel) verified by Lean's kernel,
+        leanchecker, and Comparator.
+      cost:
+        wall_time: "several days of iterative discovery, refactoring, and verification"
+        spend_usd: "subscription-based"
+        hardware: "local workstation and GitHub Actions CI"
+      prompting_notes: >-
+        Iterative mathematical proof refinement and Lean 4 formalization with
+        human direction, literature verification, and strict warning-free CI.
+  spend_usd: "subscription-based"
+  notes: >-
+    Human-directed research and formalization workflow combining AI-assisted
+    proof exploration and Lean 4 implementation with manual mathematical audit,
+    manuscript preparation, and independent kernel verification.
+
+fidelity:
+  divergences: >-
+    None known for DHS.Palomar.allOrders (exact match to Theorem 1 of
+    paper/dhs-q313.tex) or DHS.Palomar.exact_strip_q5 (exact match to the q = 5
+    case of Corollary 2). The lower bound for general prime-power orders q in
+    Corollary 2 relies on the classical existence of projective planes PG(2, q)
+    and is not duplicated in Challenge.lean.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Jasdeep Ahluwalia"
+  notes: >-
+    Audited both Challenge.lean statements to confirm zero custom definitions,
+    exact agreement with Question 3.13 of Damásdi-Héger-Szőnyi (2013), and no
+    hidden hypotheses. Verified warning-free compilation under
+    -DwarningAsError=true, standard axioms only, fresh leanchecker replay, and
+    Palomar's full Comparator + second-kernel preflight workflow.
+
+alignment:
+  namespace: "DHS.Palomar"
+  statements:
+    - source: "Theorem 1 (paper/dhs-q313.tex) / Damásdi–Héger–Szőnyi (2013) Question 3.13 for all q >= 5"
+      lean: "DHS.Palomar.allOrders"
+      module: "Challenge"
+      status: "proved"
+      note: >-
+        Exact definition-free statement for arbitrary finite types I, J of
+        cardinalities q^2 + 1 and q^2 + q + 1 and every integer q >= 5.
+    - source: "Corollary 2 (q = 5 instance, paper/dhs-q313.tex)"
+      lean: "DHS.Palomar.exact_strip_q5"
+      module: "Challenge"
+      status: "proved"
+      note: >-
+        Exact upper bound and explicit cyclic difference-set witness for
+        z(t, 31) = 6t across 26 <= t <= 31.
+
+acknowledgements: >-
+  Built on Lean 4 and Mathlib. Thanks to the Lean, Mathlib, and Palomar
+  Registry communities for Comparator and independent kernel verification tools.

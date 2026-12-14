@@ -388,7 +388,7 @@ or $h \ge q + 4$. This contradicts $2h = 2R \le q - 2$ from Lemma~\ref{lem:surpl
 
 \section{Formalization in Lean~4}\label{sec:formalization}
 
-We formalized Theorem~\ref{thm:main} as \texttt{DHS.allOrders} in Lean~4.33.1 (Mathlib commit \texttt{0df444a}). The source code is hosted at \url{https://github.com/ahluwalij/dhs-q313-lean} and archived at Zenodo (\texttt{doi:10.5281/zenodo.25208389}). The theorem quantifies over arbitrary finite index types \texttt{I}, \texttt{J} of sizes $q^2+1$ and $q^2+q+1$ ($q \ge 5$) and any binary matrix \texttt{A : I -> J -> Int} with no rectangle.
+We formalized Theorem~\ref{thm:main} as \texttt{DHS.allOrders} (and as the definition-free statement \texttt{DHS.Palomar.allOrders} in \texttt{Challenge.lean}) in Lean~4.36.0 (Mathlib \texttt{v4.36.0}, commit \texttt{fc4f59e}). The source code is hosted at \url{https://github.com/ahluwalij/dhs-q313-lean}. The theorem quantifies over arbitrary finite index types \texttt{I}, \texttt{J} of sizes $q^2+1$ and $q^2+q+1$ ($q \ge 5$) and any binary matrix \texttt{A : I -> J -> Int} with no rectangle.
 
 The repository contains \texttt{lean/DHS.lean} (basic definitions and the order-$5$ strip \texttt{DHS.exact\_strip}), \texttt{lean/General.lean} (Lemma~\ref{lem:surplus} and the small-order scalar bounds \texttt{DHS.smallOrders}, \texttt{DHS.scalarBoundary}), and \texttt{lean/AllOrders.lean} (Sections~\ref{sec:core}--\ref{sec:contradiction} and \texttt{DHS.allOrders}). Running \texttt{lake build} and \texttt{lake env leanchecker --fresh AllOrders} checks all three files under \texttt{-DwarningAsError=true} using only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
 

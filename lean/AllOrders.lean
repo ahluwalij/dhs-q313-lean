@@ -1,4 +1,8 @@
-import General
+module
+
+public import General
+
+@[expose] public section
 
 /-! Column-local deletion for the near-plane rectangle-free bound. -/
 namespace DHS.Near
@@ -417,3 +421,5 @@ theorem allOrders (A : I → J → ℤ) (bin : Binary A) (free : NoRectangle A)
 #print axioms Near.concentration
 #print axioms allOrders
 end DHS
+
+end

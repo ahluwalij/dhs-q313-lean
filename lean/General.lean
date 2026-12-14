@@ -1,4 +1,8 @@
-import DHS
+module
+
+public import DHS
+
+@[expose] public section
 
 /-! A deletion bound for arbitrary orders, and its application to small orders.
     All sums and polynomial identities below are over the integers. -/
@@ -466,3 +470,5 @@ theorem scalarBoundary (q : ℤ) (hq : 10 ≤ q) :
 
 #print axioms scalarBoundary
 end DHS
+
+end

@@ -1,8 +1,12 @@
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.Fintype.Card
+
+@[expose] public section
 
 /-! An incidence bound for order five. No SAT, native evaluation, or graph census.
     The two codegree conditions are just the row and column versions of no rectangle. -/
@@ -349,3 +353,5 @@ theorem exact_strip (t : ℕ) (lo : 26 ≤ t) (hi : t ≤ 31) :
 #print axioms upper
 #print axioms exact_strip
 end DHS
+
+end

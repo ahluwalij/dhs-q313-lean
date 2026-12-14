@@ -17,7 +17,7 @@ jobs:
       - name: Build with Lean 4 and Mathlib cache
         uses: leanprover/lean-action@v1.7.1
         with:
-          build-args: DHS General AllOrders
+          build-args: DHS General AllOrders Solution
 
       - name: Strict warning-free check and axiom audit
         shell: bash
@@ -44,7 +44,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          lake env leanchecker --fresh AllOrders
+          lake env leanchecker --fresh Solution
 
   build-paper:
     name: Compile LaTeX Paper
