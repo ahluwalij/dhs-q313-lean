@@ -1,0 +1,20 @@
+name = "dhs_q313"
+version = "0.1.0"
+defaultTargets = ["AllOrders"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "0df444a360eaa60ab8c11dca51a86af692955474"
+
+[[lean_lib]]
+name = "DHS"
+srcDir = "lean"
+
+[[lean_lib]]
+name = "General"
+srcDir = "lean"
+
+[[lean_lib]]
+name = "AllOrders"
+srcDir = "lean"
