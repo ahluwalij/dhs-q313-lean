@@ -1,6 +1,7 @@
 # A Rectangle-Free Bound by Column-Local Deletion (Lean 4)
 
 [![Verify Lean 4 Proof](https://github.com/ahluwalij/dhs-q313-lean/actions/workflows/ci.yml/badge.svg)](https://github.com/ahluwalij/dhs-q313-lean/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25208389.svg)](https://doi.org/10.5281/zenodo.25208389)
 
 Machine-checked Lean 4 formalization and companion paper proving the upper bound asked in Question 3.13 of Damásdi, Héger, and Szőnyi (*The Zarankiewicz problem, cages, and geometries*, Ann. Univ. Sci. Budapest. Eötvös Sect. Math. 56, 2013, p. 15) for every integer order $q \ge 5$:
 
@@ -56,6 +57,21 @@ lake env leanchecker --fresh AllOrders
 ```
 
 CI runs `lake build`, verifies zero warnings with `-DwarningAsError=true`, checks that `#print axioms` reports only `[propext, Classical.choice, Quot.sound]`, and executes `lake env leanchecker --fresh AllOrders`.
+
+## Citation
+
+If you reference the proof or formalization, please cite:
+
+```bibtex
+@misc{Ahluwalia2026DHS313,
+  author    = {Jasdeep Ahluwalia},
+  title     = {A rectangle-free bound by column-local deletion (Lean 4 formalization and preprint)},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25208389},
+  url       = {https://doi.org/10.5281/zenodo.25208389}
+}
+```
 
 ## License
 
