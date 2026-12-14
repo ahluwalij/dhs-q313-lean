@@ -1,43 +1,57 @@
 \documentclass[11pt,reqno]{amsart}
 
-\usepackage[margin=1.1in]{geometry}
+\usepackage[margin=1.05in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
 \usepackage{microtype}
-\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing,patterns}
+\usepackage[colorlinks=true,linkcolor=black!65!blue,citecolor=black!65!blue,urlcolor=black!65!blue]{hyperref}
 
 \newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
-\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
 
 \newcommand{\ind}{\mathbf{1}}
 \newcommand{\cE}{\mathcal{E}}
 
 \title{A rectangle-free bound by column-local deletion}
 \author{Jasdeep Ahluwalia}
+\address{San Francisco, CA, USA}
+\email{jahluwal@umd.edu}
 \date{December 2026}
+
+\subjclass[2020]{05C35, 05B20, 68V20}
+\keywords{Zarankiewicz problem, $C_4$-free bipartite graphs, finite projective planes, Lean~4}
 
 \begin{document}
 
 \begin{abstract}
-Let $z(m,N)$ denote the maximum number of ones in an $m \times N$ binary matrix containing no $2 \times 2$ all-ones submatrix. We prove that for every integer $q \ge 5$,
+Let $z(m,N)$ denote the maximum number of ones in an $m \times N$ binary matrix with no $2 \times 2$ all-ones submatrix. We prove that for every integer $q \ge 5$,
 \[
   z(q^2+1,\, q^2+q+1) \le (q^2+1)(q+1).
 \]
-This resolves Question~3.13 of Dam\'asdi, H\'eger, and Sz\H{o}nyi (2013) for all integers $q \ge 5$ without assuming the existence of a projective plane of order $q$. Whenever a projective plane of order $q$ exists (in particular, for every prime power $q \ge 5$), restricting its incidence matrix to any $q^2+1$ rows yields equality. The proof applies row deletion twice: first globally to bound the total positive row excess, and then locally per column to force a large family of columns that each miss exactly one other column. The entire argument is formalized and kernel-checked in Lean~4 using only the standard axioms.
+This resolves Question~3.13 of Dam\'asdi, H\'eger, and Sz\H{o}nyi (2013) without assuming the existence of a projective plane of order $q$, closing the $\lfloor (q-2)/2 \rfloor$ gap left by general linear-programming bounds. Whenever a projective plane of order $q$ exists (in particular, for every prime power $q \ge 5$), it follows that $z(m, q^2+q+1) = m(q+1)$ throughout the strip $q^2+1 \le m \le q^2+q+1$. The proof applies row deletion twice---first globally to bound total high-row excess, then locally per column to force many columns that each miss a unique other column---and is kernel-checked in Lean~4 using only the standard axioms.
 \end{abstract}
 
 \maketitle
 
-\section{Introduction}
+\section{Introduction}\label{sec:intro}
 
-For positive integers $m$ and $N$, the Zarankiewicz number $z(m,N) = z(m,N;2,2)$ is the maximum number of ones in a binary $m \times N$ matrix with no all-ones $2 \times 2$ submatrix, or equivalently the maximum number of edges in a simple $C_4$-free bipartite graph with parts of sizes $m$ and $N$ \cite{KST1954,Reiman1958,Furedi1996}.
+For positive integers $m$ and $N$, the Zarankiewicz number $z(m,N) = z(m,N;2,2)$ is the maximum number of ones in an $m \times N$ binary matrix containing no $2 \times 2$ all-ones submatrix (a \emph{rectangle}), or equivalently the maximum number of edges in a $C_4$-free bipartite graph with parts of sizes $m$ and $N$ \cite{Zarankiewicz1951,KST1954,Reiman1958}. When a projective plane $\mathrm{PG}(2,q)$ of order $q$ exists, its $(q^2+q+1) \times (q^2+q+1)$ point--line incidence matrix is rectangle-free with constant row and column weight $q+1$; deleting any $c$ rows ($0 \le c \le q$) leaves $(q^2+q+1-c)(q+1)$ ones.
 
-In their study of the Zarankiewicz problem, cages, and finite geometries, Dam\'asdi, H\'eger, and Sz\H{o}nyi \cite[Question~3.13, p.~15]{DHS2013} asked whether
+In their study of the Zarankiewicz problem, cages, and finite geometries, Dam\'asdi, H\'eger, and Sz\H{o}nyi \cite[Question~3.13, p.~15]{DHS2013} asked whether the corresponding upper bound holds at $c = q$, i.e., whether
 \[
   z(q^2+1,\, q^2+q+1) \le (q^2+1)(q+1)
 \]
-holds when $q$ is sufficiently large. If a projective plane of order $q$ exists, taking any $q^2+1$ lines of its point--line incidence matrix gives a $C_4$-free $(q^2+1) \times (q^2+q+1)$ binary matrix in which every row has weight $q+1$, so $(q^2+1)(q+1)$ is always a lower bound for prime powers $q$.
+for sufficiently large $q$. The bound fails at $q = 1$ ($z(2,3) = 5 > 4$), holds for $q \in \{2,3\}$ by classical work of Guy \cite{Guy1969} and Roman \cite{Roman1975}, and was verified computationally for $q = 4$ ($z(17,21) = 85$) by Tan \cite{Tan2022}. For general $q \ge 3$, Roman's inequality \cite{Roman1975} yields $z(q^2+1, q^2+q+1) \le (q^2+1)(q+1) + \lfloor(q-1)/2\rfloor$, refined by Chen, Horsley, and Mammoliti \cite{CHM2024} and Davies, Gill, and Horsley \cite{DGH2026} to
+\[
+  z(q^2+1,\, q^2+q+1) \le (q^2+1)(q+1) + \left\lfloor \frac{q-2}{2} \right\rfloor.
+\]
+Recent preprints of Shmalo \cite{Shmalo2026} and Yan \cite{Yan2026a,Yan2026b} attack individual orders $q \in \{5,\dots,9\}$ via a reduction from $q^2 \times (q^2+q+1)$ matrices together with case analysis and rational Farkas certificates, leaving all orders $q \ge 10$ open.
 
 \begin{theorem}\label{thm:main}
 For every integer $q \ge 5$,
@@ -46,21 +60,56 @@ For every integer $q \ge 5$,
 \]
 \end{theorem}
 
-Theorem~\ref{thm:main} establishes the sharp threshold $q \ge 5$ with no hypothesis on the existence of a projective plane of order $q$. Notice that $(q^2+1)(q+1) = q(q^2+q+1)+1$.
+Theorem~\ref{thm:main} requires no projective-plane hypothesis. A short row-deletion induction extends it across the full upper strip of near-plane sizes (cf.\ \cite[Remark~3.12]{DHS2013}).
 
-The proof is completely elementary and proceeds by applying row deletion twice. First, a weighted pair count over subsets of high-degree rows with low-degree rows deleted limits the total positive excess of row degrees above $q+1$ to at most $(q-2)/2$ (Section~\ref{sec:excess}). Second, every full column of weight $q+1$ must contain a low-degree row, so the core $K$ of non-low rows meets every column in at most $q$ points (Section~\ref{sec:core}). For each non-full column $c$, deleting only the low rows \emph{outside} $c$ preserves the row excess on $c$ while ensuring that every column disjoint from $c$ on the retained rows has nonnegative deficit (Section~\ref{sec:local}). Summing the resulting local inequality across all original columns forces many \emph{exceptional} columns that miss exactly one other column, which forces every high row to have degree $q+2$ and concentrates all high rows onto two columns (Section~\ref{sec:exceptional}). A final incidence count in the fixed core $K$ yields a contradiction (Section~\ref{sec:contradiction}).
+\begin{corollary}\label{cor:strip}
+For every integer $q \ge 5$ and every integer $m$ with $q^2+1 \le m \le q^2+q+1$,
+\[
+  z(m,\, q^2+q+1) \le m(q+1).
+\]
+Equality holds whenever a projective plane of order $q$ exists, and in particular for every prime power $q \ge 5$.
+\end{corollary}
 
-All steps of the proof have been formalized in Lean~4 (\texttt{DHS.allOrders}) with zero \texttt{sorry}s and verified via fresh kernel replay; see Section~\ref{sec:formalization}.
+\begin{proof}
+We induct on $m \ge q^2+1$, the base case $m = q^2+1$ being Theorem~\ref{thm:main}. Let $m > q^2+1$ and let $A$ be a rectangle-free $m \times (q^2+q+1)$ binary matrix. If some row has weight at most $q+1$, deleting it gives at most $(m-1)(q+1) + (q+1) = m(q+1)$ ones by the induction hypothesis. Otherwise every row has weight at least $q+2$, so restricting $A$ to any $q^2+1$ rows yields at least $(q^2+1)(q+2) > (q^2+1)(q+1)$ ones, contradicting Theorem~\ref{thm:main}. If a projective plane of order $q$ exists, restricting its incidence matrix to any $m$ rows attains $m(q+1)$.
+\end{proof}
+
+Table~\ref{tab:comparison} summarizes the improvement over prior peer-reviewed bounds across small and general orders.
+
+\begin{table}[t]
+\centering
+\caption{Comparison of Theorem~\ref{thm:main} with prior peer-reviewed upper bounds \cite{CHM2024,DGH2026} for $z(q^2+1,\, q^2+q+1)$.}
+\label{tab:comparison}
+\begin{tabular}{@{}rcccc@{}}
+\toprule
+$q$ & Matrix size & Prior general UB & Theorem~\ref{thm:main} & Plane of order $q$ \\
+\midrule
+$5$  & $26 \times 31$   & $157$ & $156$ (exact) & $\mathrm{PG}(2,5)$ \\
+$6$  & $37 \times 43$   & $261$ & $\le 259$     & None ($\ge 254$ \cite{Baker1978}) \\
+$7$  & $50 \times 57$   & $402$ & $400$ (exact) & $\mathrm{PG}(2,7)$ \\
+$8$  & $65 \times 73$   & $588$ & $585$ (exact) & $\mathrm{PG}(2,8)$ \\
+$9$  & $82 \times 91$   & $823$ & $820$ (exact) & $\mathrm{PG}(2,9)$ \\
+$10$ & $101 \times 111$ & $1115$ & $\le 1111$   & None \\
+$11$ & $122 \times 133$ & $1468$ & $1464$ (exact) & $\mathrm{PG}(2,11)$ \\
+$12$ & $145 \times 157$ & $1890$ & $\le 1885$   & Open \\
+$13$ & $170 \times 183$ & $2385$ & $2380$ (exact) & $\mathrm{PG}(2,13)$ \\
+\midrule
+$q \ge 5$ & $(q^2+1)\times(q^2+q+1)$ & $qN + 1 + \lfloor\frac{q-2}{2}\rfloor$ & $\le qN + 1$ & Exact for prime powers \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Global degree- and pair-counting relaxations stall at $q = 10$: in our accompanying formalization (\texttt{DHS.scalarBoundary}), the natural scalar system admitting a refutation for $5 \le q \le 9$ is proved to remain feasible for every $q \ge 10$. The new ingredient here is \emph{column-local row deletion}: after bounding the global high-row excess by $(q-2)/2$ (Section~\ref{sec:excess}) and showing that the non-low rows form a core $K$ meeting every column in at most $q$ points (Section~\ref{sec:core}), we retain $S = K \cup c$ separately for each non-full column $c$ (Section~\ref{sec:local}). Summing the resulting pointwise bound over all original columns forces enough columns of weight $q+1$ missing a unique column to concentrate all high rows onto two columns (Section~\ref{sec:exceptional}), contradicting an incidence count in $K$ (Section~\ref{sec:contradiction}). Every step of Theorem~\ref{thm:main} is formalized and kernel-checked in Lean~4 (Section~\ref{sec:formalization}).
 
 \section{The total positive excess}\label{sec:excess}
 
-Fix an integer $q \ge 5$ and put $m = q^2+1$ and $N = q^2+q+1$, so that $m(q+1) = qN + 1$. Suppose for contradiction that there exists a rectangle-free binary $m \times N$ matrix $A$ with total number of ones $E \ge qN + 2$. Call the rows \emph{points} (indexed by $I$, $|I| = m$) and identify each column (indexed by $J$, $|J| = N$) with its set of incident points, retaining distinct column labels. The rectangle-free condition means that any two distinct columns share at most one point, and any two distinct points lie together in at most one column.
+Fix an integer $q \ge 5$ and put $m = q^2+1$ and $N = q^2+q+1$, so that $m(q+1) = qN + 1$. Suppose for contradiction that there exists a rectangle-free binary $m \times N$ matrix $A$ with total weight $E \ge qN + 2$. Call the rows \emph{points} (indexed by $I$, $|I| = m$) and identify each column (indexed by $J$, $|J| = N$) with its set of incident points, retaining distinct column labels. The rectangle-free hypothesis states that any two distinct columns share at most one point, and any two distinct points lie together in at most one column.
 
-Write $d_i$ for the degree (row sum) of point $i$ and $e_i = d_i - (q+1)$ for its excess. Define the sets of \emph{high} and \emph{low} points by
+Write $d_i$ for the degree (row sum) of point $i$ and $e_i = d_i - (q+1)$ for its excess. Partition $I$ into \emph{high}, \emph{balanced}, and \emph{low} points via
 \[
-  H = \{i \in I : e_i > 0\}, \qquad L = \{i \in I : e_i < 0\},
+  H = \{i \in I : e_i > 0\}, \qquad M = \{i \in I : e_i = 0\}, \qquad L = \{i \in I : e_i < 0\},
 \]
-and set $h = |H|$, $s = |L|$, $R = \sum_{i \in H} e_i$, and $F = -\sum_{i \in L} e_i$. Since $R - F = E - m(q+1) \ge 1$, we have
+and set $h = |H|$, $s = |L|$, $R = \sum_{i \in H} e_i$, and $F = -\sum_{i \in L} e_i$. Since $R - F = E - m(q+1) \ge 1$,
 \begin{equation}\label{eq:accounting}
   1 \le h \le R, \qquad s \le F \le R - 1.
 \end{equation}
@@ -70,40 +119,44 @@ $2R \le q - 2$.
 \end{lemma}
 
 \begin{proof}
-For subsets of points $T \subseteq S \subseteq I$, write $X_j = |S \cap j|$, $k_j = |T \cap j|$, $E_S = \sum_{i \in S} d_i$, and $E_T = \sum_{i \in T} d_i$. Let $B(x) = x(x-1)/2$, which satisfies $B(x) \ge 0$ for every integer $x \in \mathbb{Z}$. Counting unordered pairs in $S$, unordered pairs in $T$, and ordered pairs in $T \times S$ of distinct points yields
+For point subsets $T \subseteq S \subseteq I$, write $X_j = |S \cap j|$, $k_j = |T \cap j|$, $E_S = \sum_{i \in S} d_i$, and $E_T = \sum_{i \in T} d_i$. Set $B(x) = x(x-1)/2$, which is nonnegative for every $x \in \mathbb{Z}$. Counting unordered pairs in $S$, unordered pairs in $T$, and ordered pairs of distinct points in $T \times S$ gives
 \[
   \sum_{j \in J} B(X_j) \le B(|S|), \qquad
   \sum_{j \in J} B(k_j) \le B(|T|), \qquad
   \sum_{j \in J} k_j(X_j - 1) \le |T|(|S| - 1).
 \]
-Expanding the identity
+Expanding the algebraic identity
 \[
   B(X_j - q + k_j) = B(X_j) + B(k_j) + k_j(X_j - 1) - q X_j - (q-1) k_j + B(q+1)
 \]
-and summing over $j \in J$ gives
+and summing over $j \in J$ yields
 \begin{equation}\label{eq:weighted}
   0 \le \sum_{j \in J} B(X_j - q + k_j)
     \le B(|S|) + N B(q+1) - q E_S + B(|T|) + |T|(|S|-1) - (q-1) E_T.
 \end{equation}
 
-Now let $T \subseteq H$ be any subset of size $t$ with $1 \le t \le q-2$. Since $2t \le 2q - 4 \le q^2 + 2 = m + 1$, we may delete $t-1$ unmarked points of smallest degree from $I \setminus T$ to form a subset $S \supseteq T$ of size $|S| = m - (t-1) = q^2 + 2 - t$. We claim that
+Let $T \subseteq H$ be any subset of size $t$ with $1 \le t \le q-2$. Since $2t \le 2q - 4 < q^2 + 2 = m + 1$, we may delete $t-1$ unmarked points of smallest degree from $I \setminus T$ to form a subset $S \supseteq T$ of size $|S| = m - (t-1) = q^2 + 2 - t$. We claim that
 \[
   E_S \ge qN + 2 - q(t-1).
 \]
-Indeed, if all $t-1$ deleted points lie in $L$, each has degree at most $q$, so $E_S \ge E - q(t-1) \ge qN + 2 - q(t-1)$. Otherwise some deleted point has degree at least $q+1$; by minimality of the deleted degrees, every point in $S$ has degree at least $q+1$ and every point in $T$ has degree at least $q+2$, whence
+Indeed, if every deleted point lies in $L$, then each has degree at most $q$ and $E_S \ge E - q(t-1) \ge qN + 2 - q(t-1)$. Otherwise some deleted point has degree at least $q+1$; by minimality of the deleted degrees, every point of $S$ has degree at least $q+1$ and every point of $T$ has degree at least $q+2$, so
 \[
   E_S \ge |S|(q+1) + t = (q^2 + 2 - t)(q+1) + t = qN + 2 - q(t-1).
 \]
-Substituting $|S| = q^2 + 2 - t$, $E_S \ge qN + 2 - q(t-1)$, and $E_T = t(q+1) + \sum_{i \in T} e_i$ into \eqref{eq:weighted} and simplifying produces
+Substituting $|S| = q^2 + 2 - t$, $E_S \ge qN + 2 - q(t-1)$, and $E_T = t(q+1) + \sum_{i \in T} e_i$ into \eqref{eq:weighted} simplifies to
 \[
   0 \le (q-1)\!\left(\frac{q-2}{2} - \sum_{i \in T} e_i\right).
 \]
-Since $q \ge 5$, this implies $2 \sum_{i \in T} e_i \le q - 2$. If $h \ge q-2$, taking any subset $T \subseteq H$ of size $t = q-2$ would give $2(q-2) \le 2 \sum_{i \in T} e_i \le q-2$, a contradiction. Therefore $h \le q-3$, so we may take $T = H$ to conclude $2R \le q - 2$.
+Because $q \ge 5$, we obtain $2 \sum_{i \in T} e_i \le q - 2$. If $h \ge q-2$, choosing any $T \subseteq H$ of size $t = q-2$ would force $2(q-2) \le 2\sum_{i \in T} e_i \le q - 2$, impossible. Hence $h \le q-3$, and taking $T = H$ gives $2R \le q - 2$.
 \end{proof}
+
+\begin{remark}
+The proof of Lemma~\ref{lem:surplus} applies verbatim for $q \in \{3,4\}$ as well. At $q = 3$, it gives $2R \le 1$, immediately contradicting $R \ge 1$ and recovering $z(10,13) = 40$. At $q = 4$, it forces $R = 1$ and hence $L = \varnothing$ by \eqref{eq:accounting}; Lemma~\ref{lem:core} below then forces $|c| \le 4$ for every column $c$, contradicting $E \ge 86$ and giving a short computer-free proof of $z(17,21) = 85$.
+\end{remark}
 
 \section{Full columns and the core}\label{sec:core}
 
-For any column $c \in J$, define its net row excess $r_c = \sum_{i \in c} e_i$. Because distinct columns intersect in at most one point, column $c$ meets exactly
+For any column $c \in J$, put $r_c = \sum_{i \in c} e_i$. Because distinct columns intersect in at most one point, $c$ meets exactly
 \begin{equation}\label{eq:meets}
   \sum_{i \in c} (d_i - 1) = q|c| + r_c
 \end{equation}
@@ -111,56 +164,120 @@ other columns, which is at most $N - 1 = q(q+1)$. By \eqref{eq:accounting} and L
 \[
   r_c \ge -F \ge -(R-1) > -q,
 \]
-so $q|c| \le q(q+1) - r_c < q(q+2)$, which forces $|c| \le q+1$. Call a column $c$ \emph{full} if $|c| = q+1$; by \eqref{eq:meets}, a full column misses exactly $-r_c$ other columns.
-
-Define the \emph{core} of non-low points by $K = I \setminus L = \{i \in I : d_i \ge q+1\}$.
+so $q|c| \le q(q+1) - r_c < q(q+2)$, forcing $|c| \le q+1$. Call a column $c$ \emph{full} if $|c| = q+1$; by \eqref{eq:meets}, a full column misses exactly $-r_c$ other columns. Define the \emph{core} of non-low points by $K = I \setminus L = H \cup M$.
 
 \begin{lemma}\label{lem:core}
-Every full column $c$ satisfies $r_c \le -1$. Consequently, every column $j \in J$ satisfies $|K \cap j| \le q$.
+Every full column $c$ satisfies $r_c \le -1$. Consequently, $|K \cap j| \le q$ for every column $j \in J$.
 \end{lemma}
 
 \begin{proof}
-Let $c$ be a full column. Since $q(q+1) + r_c \le N - 1 = q(q+1)$, we have $r_c \le 0$. Suppose for contradiction that $r_c = 0$. Then $c$ meets all $N - 1$ other columns. Any point $i \notin c$ can lie on at most $|c| = q+1$ columns, because distinct columns containing $i$ must intersect $c$ in distinct points. Thus $e_i \le 0$ for every $i \notin c$, giving
+For a full column $c$, \eqref{eq:meets} gives $q(q+1) + r_c \le N - 1 = q(q+1)$, so $r_c \le 0$. If $r_c = 0$, then $c$ meets all $N - 1$ other columns. Every point $i \notin c$ then lies on at most $|c| = q+1$ columns, since distinct columns through $i$ must meet $c$ at distinct points. Hence $e_i \le 0$ for all $i \notin c$, giving
 \[
   1 \le E - m(q+1) = \sum_{i \in I} e_i \le \sum_{i \in c} e_i = r_c = 0,
 \]
-a contradiction. Hence $r_c \le -1$.
-
-In particular, every full column contains at least one point of $L$, so $|K \cap j| \le q$ for every column $j \in J$.
+a contradiction. Thus $r_c \le -1$. Every full column therefore contains at least one point of $L$, which implies $|K \cap j| \le q$ for every $j \in J$.
 \end{proof}
 
-\section{A signed local inequality}\label{sec:local}
+\section{Column-local deletion}\label{sec:local}
 
-Let $S \subseteq I$ be any subset of points with $K \subseteq S$, obtained by deleting $a = m - |S|$ low points. Write $X_j = |S \cap j|$ and $w_j = q - X_j$. Since each deleted low point has degree at most $q$, we have $E_S \ge E - qa \ge qN + 2 - qa$, and hence
+Let $S \subseteq I$ be any subset with $K \subseteq S$, obtained by deleting $a = m - |S|$ low points. Write $X_j = |S \cap j|$ and $w_j = q - X_j$. Since each deleted point lies in $L$ and has degree at most $q$, we have $E_S \ge E - qa \ge qN + 2 - qa$, and hence
 \begin{equation}\label{eq:deficit}
   \sum_{j \in J} w_j = qN - E_S \le qa - 2.
 \end{equation}
 
 \begin{lemma}\label{lem:local}
-Let $K \subseteq S \subseteq I$ with $a = m - |S|$, and fix a column $c \in J$ such that $w_j \ge 0$ for every column $j$ satisfying $S \cap c \cap j = \varnothing$. Set $w = q - X_c$ and $r = \sum_{i \in S \cap c} e_i$. Then
+Let $K \subseteq S \subseteq I$ with $a = m - |S|$, and fix a column $c \in J$ such that $w_j \ge 0$ whenever $S \cap c \cap j = \varnothing$. Set $w = q - X_c$ and $r = \sum_{i \in S \cap c} e_i$. Then
 \begin{equation}\label{eq:local}
   (q-1) r \le q - 2 + w(q + a - 2 - w).
 \end{equation}
 \end{lemma}
 
 \begin{proof}
-Put $x = X_c = q - w$. For each $i \in S \cap c$, counting the other points of $S$ sharing a column with $i$ gives $\sum_{j \ni i} (X_j - 1) \le |S| - 1$, so
+Put $x = X_c = q - w$. For each $i \in S \cap c$, counting the remaining points of $S$ sharing a column with $i$ gives $\sum_{j \ni i} (X_j - 1) \le |S| - 1 = m - a - 1$, so
 \[
   \sum_{j \ni i} w_j = (q-1) d_i - \sum_{j \ni i} (X_j - 1)
-    \ge (q-1) d_i - (m - a - 1) = a - 1 + (q-1) e_i.
+    \ge (q-1)(q+1+e_i) - (q^2 - a) = a - 1 + (q-1) e_i.
 \]
-Summing over all $i \in S \cap c$ gives
+Summing over $i \in S \cap c$ gives
 \[
   x(a - 1) + (q-1) r \le \sum_{j \in J} |S \cap c \cap j|\, w_j.
 \]
-On the right-hand side, column $c$ contributes $x w$, every column $j \neq c$ meeting $S \cap c$ contributes $w_j$, and every column $j$ disjoint from $S \cap c$ contributes $0 \le w_j$ by hypothesis. Therefore
+On the right-hand side, column $c$ contributes $x w$, every column $j \neq c$ meeting $S \cap c$ contributes $w_j$, and every column $j$ disjoint from $S \cap c$ contributes $0 \le w_j$ by hypothesis. Hence, by \eqref{eq:deficit},
 \[
   \sum_{j \in J} |S \cap c \cap j|\, w_j
     \le \sum_{j \in J} w_j + (x - 1) w
-    \le qa - 2 + (x - 1) w
+    \le qa - 2 + (x - 1) w.
 \]
-by \eqref{eq:deficit}. Substituting $x = q - w$ and rearranging yields \eqref{eq:local}.
+Substituting $x = q - w$ and rearranging gives \eqref{eq:local}.
 \end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.92, every node/.style={font=\small}]
+  % Matrix outline
+  \draw[thick, black!80] (0,0) rectangle (9.6,4.2);
+
+  % Row bands: H (top), M (middle), L (bottom)
+  \fill[blue!8]  (0,3.3) rectangle (9.6,4.2);
+  \fill[black!3] (0,1.5) rectangle (9.6,3.3);
+  \fill[orange!8] (0,0) rectangle (9.6,1.5);
+
+  % Horizontal band dividers
+  \draw[dashed, black!55] (0,3.3) -- (9.6,3.3);
+  \draw[thick, black!75]  (0,1.5) -- (9.6,1.5);
+
+  % Row labels on left
+  \node[anchor=east] at (-0.15,3.75) {$H$ ($e_i > 0$)};
+  \node[anchor=east] at (-0.15,2.40) {$M$ ($e_i = 0$)};
+  \node[anchor=east] at (-0.15,0.75) {$L$ ($e_i < 0$)};
+
+  % Brace for Core K
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror}, thick, black!75]
+    (-1.95,4.18) -- (-1.95,1.52) node[midway, xshift=-14pt, align=center] {$K$};
+
+  % Highlight retained low rows in L \cap c
+  \fill[blue!14] (0,0.95) rectangle (9.6,1.5);
+  \draw[dotted, black!60] (0,0.95) -- (9.6,0.95);
+
+  % Hatched deleted low rows L \setminus c
+  \fill[pattern=north east lines, pattern color=black!22] (0,0) rectangle (9.6,0.95);
+
+  % Brace for S = K \cup c on right
+  \draw[decorate, decoration={brace, amplitude=5pt}, thick, blue!65!black]
+    (9.75,4.18) -- (9.75,0.97) node[midway, xshift=30pt, align=left, text=blue!65!black] {$S = K \cup c$};
+  \draw[decorate, decoration={brace, amplitude=4pt}, black!65]
+    (9.75,0.92) -- (9.75,0.03) node[midway, xshift=36pt, align=left, text=black!70] {deleted\\($a$ rows)};
+
+  % Column c (non-full)
+  \fill[blue!22, opacity=0.7] (1.4,0.95) rectangle (2.15,4.2);
+  \draw[thick, blue!65!black] (1.4,0) rectangle (2.15,4.2);
+  \node[above, text=blue!65!black] at (1.775,4.25) {$c$};
+  % Dots in c
+  \foreach \y in {3.75, 2.75, 2.05, 1.22} {
+    \fill[blue!65!black] (1.775,\y) circle (2.1pt);
+  }
+  \node[below, font=\footnotesize, text=blue!65!black, align=center] at (1.775,-0.12) {$X_c = |c| \le q$\\$r = r_c$};
+
+  % Column j meeting c on S
+  \draw[thick, black!60] (4.35,0) rectangle (5.1,4.2);
+  \node[above] at (4.725,4.25) {$j$ (meets $c$)};
+  \fill[black!75] (4.725,2.75) circle (2.1pt);
+  \fill[black!75] (4.725,3.60) circle (2.1pt);
+  \fill[black!75] (4.725,1.22) circle (2.1pt);
+  \draw[blue!65!black, dashed, thin] (1.775,2.75) -- (4.725,2.75);
+  \node[below, font=\footnotesize, align=center] at (4.725,-0.12) {counted once\\in $\sum |S\cap c\cap j| w_j$};
+
+  % Column j' disjoint from c on S
+  \draw[thick, black!60] (7.45,0) rectangle (8.2,4.2);
+  \node[above] at (7.825,4.25) {$j'$ (disjoint)};
+  \fill[black!75] (7.825,3.90) circle (2.1pt);
+  \fill[black!75] (7.825,2.35) circle (2.1pt);
+  \fill[black!75] (7.825,1.75) circle (2.1pt);
+  \node[below, font=\footnotesize, align=center] at (7.825,-0.12) {$S \cap j' = K \cap j'$\\$\implies w_{j'} \ge 0$};
+\end{tikzpicture}
+\caption{Column-local deletion for a non-full column $c$. Retaining $S = K \cup c$ keeps all points of $c$ (so $r = r_c$) while deleting all low points outside $c$. Every column $j'$ disjoint from $c$ on $S$ retains only points of $K$, ensuring $w_{j'} = q - |K \cap j'| \ge 0$ by Lemma~\ref{lem:core}.}
+\label{fig:column-local}
+\end{figure}
 
 Call a column $c \in J$ \emph{exceptional} if $|c| = q+1$ and $r_c = -1$, and write $\cE \subseteq J$ for the set of exceptional columns.
 
@@ -172,46 +289,86 @@ Every column $c \in J$ satisfies
 \end{proposition}
 
 \begin{proof}
-If $|c| = q+1$, then $2(q - |c|) = -2$, and Lemma~\ref{lem:core} gives $r_c \le -1$; thus $r_c + 2 \le 1$ when $r_c = -1$ ($c \in \cE$) and $r_c + 2 \le 0$ when $r_c \le -2$ ($c \notin \cE$).
+If $|c| = q+1$, then $2(q - |c|) = -2$, and Lemma~\ref{lem:core} gives $r_c \le -1$; hence $r_c + 2 \le 1$ when $c \in \cE$ ($r_c = -1$) and $r_c + 2 \le 0$ otherwise ($r_c \le -2$).
 
-Suppose now that $|c| \le q$, so $w = q - |c| \ge 0$. Apply Lemma~\ref{lem:local} to the column-local retained set $S = K \cup c$. Since $c \subseteq S$, we have $X_c = |c|$ and $r = r_c$. For any column $j$ with $S \cap c \cap j = \varnothing$, we have $S \cap j = K \cap j$, so $w_j = q - |K \cap j| \ge 0$ by Lemma~\ref{lem:core}. Moreover, $a = m - |S| \le |L| = s \le R - 1 < q$. Thus \eqref{eq:local} gives
+Suppose now that $|c| \le q$, so $w = q - |c| \ge 0$. Apply Lemma~\ref{lem:local} to the column-local retained set $S = K \cup c$ (Figure~\ref{fig:column-local}). Because $c \subseteq S$, we have $X_c = |c|$ and $r = r_c$. For any column $j$ satisfying $S \cap c \cap j = \varnothing$, no point of $c \cap L$ lies in $j$, so $S \cap j = K \cap j$ and therefore $w_j = q - |K \cap j| \ge 0$ by Lemma~\ref{lem:core}. Furthermore, $a = m - |S| \le |L| = s \le R - 1 < q$. Thus \eqref{eq:local} yields
 \[
   (q-1) r_c \le q - 2 + w(q + a - 2 - w)
     = (q-1)(2w + 1) - 1 - w(q - a + w)
     < (q-1)(2w + 1).
 \]
-Since $r_c$ and $2w$ are integers and $q - 1 > 0$, it follows that $r_c \le 2w = 2(q - |c|)$.
+Since $r_c$ and $2w$ are integers and $q - 1 > 0$, this forces $r_c \le 2w = 2(q - |c|)$.
 \end{proof}
 
-\section{Many exceptional columns force concentration}\label{sec:exceptional}
+\section{Exceptional columns and concentration}\label{sec:exceptional}
 
-We now sum \eqref{eq:pointwise} over all $N$ original columns. Set $\Delta = E - m(q+1) \ge 1$. Using $\sum_{i \in I} e_i = \Delta$, we obtain
+We now sum \eqref{eq:pointwise} over all $N$ original columns. Put $\Delta = E - m(q+1) \ge 1$. Since $\sum_{i \in I} e_i = \Delta$,
 \[
   \sum_{c \in J} r_c = \sum_{i \in I} d_i e_i = (q+1)\Delta + \sum_{i \in I} e_i^2,
   \qquad
   \sum_{c \in J} (q - |c|) = qN - E = -1 - \Delta.
 \]
-Summing \eqref{eq:pointwise} over all $c \in J$ therefore yields
+Summing \eqref{eq:pointwise} over $c \in J$ therefore gives
 \begin{equation}\label{eq:many}
   |\cE| \ge (q+3)\Delta + 2 + \sum_{i \in I} e_i^2 \ge q + 5 + \sum_{i \in I} e_i^2.
 \end{equation}
-In particular, since $e_i^2 \ge e_i$ for every integer $e_i$, we have $|\cE| > q + 1 + e_i = d_i$ for every point $i \in I$, so every point lies outside at least one exceptional column.
+Because $e_i^2 \ge e_i$ for every integer $e_i$, we have $|\cE| > q + 1 + e_i = d_i$ for every point $i \in I$; in particular, every point lies outside at least one exceptional column.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.95, every node/.style={font=\small}]
+  % Column C (vertical blue)
+  \draw[ultra thick, blue!70!black] (0,0) -- (0,3.2);
+  \node[above, text=blue!70!black] at (0,3.25) {$C \in \cE$};
+  \node[below, font=\footnotesize, text=blue!70!black] at (0,-0.1) {$|C|=q+1,\, r_C=-1$};
+
+  % Column D (vertical dark, parallel / disjoint from C)
+  \draw[ultra thick, black!80] (4.4,0) -- (4.4,3.2);
+  \node[above] at (4.4,3.25) {$D$ (unique missed)};
+  \node[below, font=\footnotesize] at (4.4,-0.1) {$H \setminus T \subseteq D$};
+
+  % Dashed disjointness arrow between C and D
+  \draw[{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}, dotted, black!55]
+    (0.15,0.45) -- (4.25,0.45) node[midway, above, font=\footnotesize, text=black!65] {$C \cap D = \varnothing$};
+
+  % Second exceptional pair X, Y crossing C in at most one point each
+  \draw[thick, orange!80!black] (-0.9,2.75) -- (5.3,2.35);
+  \node[right, text=orange!80!black] at (5.35,2.35) {$X \in \cE \setminus \{C,D\}$};
+
+  \draw[thick, orange!60!black, dashed] (-0.9,1.25) -- (5.3,1.65);
+  \node[right, text=orange!60!black] at (5.35,1.65) {$Y$ (missed by $X$, $Y \neq C$)};
+
+  % Intersection points T = H \cap C (at most 2)
+  \fill[blue!70!black] (0,2.69) circle (3pt);
+  \fill[blue!70!black] (0,1.31) circle (3pt);
+  \draw[blue!60!black, thin, rounded corners=4pt] (-0.32,1.05) rectangle (0.32,2.95);
+  \node[left, text=blue!70!black, align=right] at (-0.42,2.0) {$T = H \cap C$\\$|T| \le 2$};
+
+  % High points on D
+  \fill[black!85] (4.4,2.41) circle (2.6pt);
+  \fill[black!85] (4.4,1.59) circle (2.6pt);
+  \fill[black!85] (4.4,2.85) circle (2.6pt);
+  \fill[black!85] (4.4,1.05) circle (2.6pt);
+\end{tikzpicture}
+\caption{Forced concentration of $H$ onto two columns. Every exceptional column $C$ misses a unique column $D$ and satisfies $H \subseteq C \cup D$. Choosing a second exceptional pair $(X,Y)$ with $X \notin \{C,D\}$ forces $Y \neq C$, so $X \cup Y$ meets $C$ in at most two points; hence $|T| = |H \cap C| \le 2$ and $H \setminus T \subseteq D$.}
+\label{fig:concentration}
+\end{figure}
 
 \begin{lemma}\label{lem:concentration}
-Every high point $i \in H$ has degree $d_i = q+2$, so $R = h$. Furthermore, there exist columns $C, D \in J$ such that the set $T = H \cap C$ satisfies $|T| \le 2$ and $H \setminus T \subseteq D$.
+Every high point $i \in H$ has degree $d_i = q+2$, so $R = h$. Moreover, there exist columns $C, D \in J$ such that $T = H \cap C$ satisfies $|T| \le 2$ and $H \setminus T \subseteq D$.
 \end{lemma}
 
 \begin{proof}
-Let $C \in \cE$ be an exceptional column. By \eqref{eq:meets}, $C$ meets $q(q+1) - 1 = N - 2$ other columns, and therefore misses a unique column $D \in J$. Any high point $i \in H \setminus C$ lies on at most $|C| = q+1$ columns meeting $C$, plus at most one column missing $C$ (namely $D$). Since $d_i \ge q+2$, this forces $d_i = q+2$ and $i \in D$.
+Let $C \in \cE$. By \eqref{eq:meets}, $C$ meets $q(q+1) - 1 = N - 2$ other columns and thus misses a unique column $D \in J$. Any high point $i \in H \setminus C$ lies on at most $|C| = q+1$ columns meeting $C$, plus at most one column missing $C$ (namely $D$). Since $d_i \ge q+2$, we must have $d_i = q+2$ and $i \in D$.
 
-Because $|\cE| > d_i$ for every $i \in H$, every high point lies outside some exceptional column; hence $d_i = q+2$ for every $i \in H$, giving $R = h$. Moreover, $H \subseteq C \cup D$ for every exceptional column $C$ and its unique missed column $D$.
+Because $|\cE| > d_i$ for every $i \in H$, each high point lies outside some exceptional column; hence $d_i = q+2$ for all $i \in H$, giving $R = h$. In addition, $H \subseteq C \cup D$ for every exceptional column $C$ and its unique missed column $D$.
 
-Now fix one exceptional column $C$ and its missed column $D$. By \eqref{eq:many}, $|\cE| \ge q + 5 > 2$, so we may choose an exceptional column $X \in \cE \setminus \{C, D\}$ with unique missed column $Y$. Notice that $Y \neq C$: otherwise $C$ would miss $X \neq D$, contradicting that $D$ is the unique column missed by $C$. Since $H \subseteq X \cup Y$ and each of $X, Y$ meets $C$ in at most one point, the subset $T = H \cap C$ satisfies $|T| \le 2$, while $H \setminus T = H \setminus C \subseteq D$.
+Fix one pair $(C, D)$ with $C \in \cE$. Since $|\cE| \ge q + 5 > 2$ by \eqref{eq:many}, we may choose $X \in \cE \setminus \{C, D\}$ with unique missed column $Y$ (Figure~\ref{fig:concentration}). We have $Y \neq C$, as otherwise $C$ would miss $X \neq D$. Since $H \subseteq X \cup Y$ and each of $X, Y$ meets $C$ in at most one point, $T = H \cap C$ satisfies $|T| \le 2$, while $H \setminus T = H \setminus C \subseteq D$.
 \end{proof}
 
-\section{Counting high incidences in the fixed core}\label{sec:contradiction}
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:contradiction}
 
-We finish the proof of Theorem~\ref{thm:main} by applying Section~\ref{sec:local} once more to the fixed core $S = K$. Write $W_j = q - |K \cap j|$. By Lemma~\ref{lem:core}, $W_j \ge 0$ for every column $j \in J$. By \eqref{eq:deficit}, \eqref{eq:accounting}, and Lemma~\ref{lem:concentration},
+Apply Section~\ref{sec:local} once more to the fixed core $S = K$. Write $W_j = q - |K \cap j|$. By Lemma~\ref{lem:core}, $W_j \ge 0$ for all $j \in J$, and by \eqref{eq:deficit}, \eqref{eq:accounting}, and Lemma~\ref{lem:concentration},
 \begin{equation}\label{eq:core-deficit}
   \sum_{j \in J} W_j \le q s - 2 \le q(R - 1) - 2 = q(h - 1) - 2.
 \end{equation}
@@ -220,52 +377,59 @@ For any column $j \in J$ with $W_j = 0$, Lemma~\ref{lem:local} with $S = K$ give
 \[
   (q-1) \sum_{i \in K \cap j} e_i \le q - 2.
 \]
-Because every point $i \in K$ satisfies $e_i \ge 0$, the sum on the left is a nonnegative integer and therefore must be $0$. Consequently, every column $j$ containing a high point satisfies $W_j \ge 1$.
+Since $e_i \ge 0$ for all $i \in K$, the sum is a nonnegative integer and therefore vanishes; consequently, every column $j$ containing a high point satisfies $W_j \ge 1$.
 
-Let $C, D \in J$ and $T = H \cap C$ be as in Lemma~\ref{lem:concentration}, and put $k_j = |H \cap j|$ and $t_j = |T \cap j|$. We claim that for every column $j \in J$,
+Let $C, D \in J$ and $T = H \cap C$ be as in Lemma~\ref{lem:concentration}, and put $k_j = |H \cap j|$ and $t_j = |T \cap j|$. We claim that for every $j \in J$,
 \begin{equation}\label{eq:kj}
-  k_j \le W_j + t_j (k_j - 1) + h \ind_{j = D}.
+  k_j \le W_j + t_j(k_j - 1) + h\ind_{j = D}.
 \end{equation}
-If $k_j = 0$, then $t_j = 0$ and \eqref{eq:kj} holds since $W_j \ge 0$. If $k_j \ge 1$, then $W_j \ge 1$. When $j = D$, the term $h \ind_{j = D} = h \ge k_j$ suffices. When $j \neq D$, since $H \setminus T \subseteq D$ and $j$ meets $D$ in at most one point, we have $k_j \le t_j + 1$. Thus if $k_j = 1$ then $W_j \ge 1$ suffices, while if $k_j \ge 2$ then $t_j \ge 1$, so $W_j + t_j(k_j - 1) \ge 1 + (k_j - 1) = k_j$.
+If $k_j = 0$, then $t_j = 0$ and \eqref{eq:kj} holds since $W_j \ge 0$. Suppose $k_j \ge 1$, so $W_j \ge 1$. For $j = D$, the final term $h \ge k_j$ suffices. For $j \neq D$, since $H \setminus T \subseteq D$ and $|j \cap D| \le 1$, we have $k_j \le t_j + 1$: if $k_j = 1$, then $W_j \ge 1$ suffices; if $k_j \ge 2$, then $t_j \ge 1$, so $W_j + t_j(k_j - 1) \ge 1 + (k_j - 1) = k_j$.
 
-Summing \eqref{eq:kj} over all $j \in J$, using $\sum_{j \in J} k_j = \sum_{i \in H} d_i = h(q+2)$, \eqref{eq:core-deficit}, and the ordered-pair bound $\sum_{j \in J} t_j (k_j - 1) \le |T|(h - 1) \le 2h$, we obtain
+Each ordered pair $(u,v) \in T \times H$ with $u \neq v$ lies in at most one column, so $\sum_{j \in J} t_j(k_j - 1) \le |T|(h-1) \le 2(h-1)$. Summing \eqref{eq:kj} over $j \in J$ and substituting $\sum_{j \in J} k_j = \sum_{i \in H} d_i = h(q+2)$ and \eqref{eq:core-deficit} yields
 \[
-  h(q + 2) \le q(h - 1) - 2 + 2h + h = qh + 3h - q - 2,
+  h(q + 2) \le q(h - 1) - 2 + 2(h - 1) + h = qh + 3h - q - 4,
 \]
-which rearranges to $h \ge q + 2$. This contradicts $2h = 2R \le q - 2$ from Lemma~\ref{lem:surplus} and completes the proof of Theorem~\ref{thm:main}.
+which rearranges to $h \ge q + 4$. This contradicts $2h = 2R \le q - 2$ from Lemma~\ref{lem:surplus} and completes the proof of Theorem~\ref{thm:main}. \qed
 
-\section{Formalization and verification}\label{sec:formalization}
+\section{Machine-checked formalization}\label{sec:formalization}
 
-The proof of Theorem~\ref{thm:main} is formalized in Lean~4 (toolchain \texttt{leanprover/lean4:v4.33.1}, Mathlib commit \texttt{0df444a}) and is publicly available at
-\begin{center}
-  \url{https://github.com/ahluwalij/dhs-q313-lean}.
-\end{center}
-The main theorem \texttt{DHS.allOrders} quantifies over arbitrary finite types \texttt{I}, \texttt{J} and binary matrices \texttt{A : I -> J -> Int} satisfying the four-corner rectangle-free condition \texttt{NoRectangle A}, with $|I| = q^2 + 1$, $|J| = q^2 + q + 1$, and $q \ge 5$:
+The proof of Theorem~\ref{thm:main} is formalized in Lean~4 (toolchain \texttt{leanprover/lean4:v4.33.1}, Mathlib commit \texttt{0df444a}) and archived at \url{https://github.com/ahluwalij/dhs-q313-lean} (\texttt{doi:10.5281/zenodo.25208389}). The top-level theorem \texttt{DHS.allOrders} quantifies over arbitrary finite types \texttt{I}, \texttt{J} and binary matrices \texttt{A : I -> J -> Int} satisfying the four-corner condition \texttt{NoRectangle A}, with $|I| = q^2+1$, $|J| = q^2+q+1$, and $q \ge 5$:
 \begin{itemize}
-  \item \texttt{lean/DHS.lean} defines \texttt{Binary}, \texttt{NoRectangle}, \texttt{deg}, \texttt{hit}, and \texttt{LinearRows}, proves the basic incidence counts, and establishes the sharp order-$5$ strip theorem (\texttt{DHS.exact\_strip}).
-  \item \texttt{lean/General.lean} formalizes Section~\ref{sec:excess} (\texttt{DHS.surplus}, \texttt{DHS.accounting}) as well as the scalar-relaxation proof for $5 \le q \le 9$ (\texttt{DHS.smallOrders}) and its feasibility obstruction for $q \ge 10$ (\texttt{DHS.scalarBoundary}).
-  \item \texttt{lean/AllOrders.lean} formalizes Sections~\ref{sec:core}--\ref{sec:contradiction} (\texttt{Near.fullDefect}, \texttt{Near.deficit}, \texttt{Near.localNet}, \texttt{Near.pointwise}, \texttt{Near.numerous}, \texttt{Near.concentration}, \texttt{Near.collisions}) and derives \texttt{DHS.allOrders}.
+  \item \texttt{lean/DHS.lean} defines \texttt{Binary}, \texttt{NoRectangle}, \texttt{deg}, \texttt{hit}, and \texttt{LinearRows}, proves the basic incidence counts, and formalizes the sharp order-$5$ strip (\texttt{DHS.exact\_strip}).
+  \item \texttt{lean/General.lean} formalizes Lemma~\ref{lem:surplus} (\texttt{DHS.surplus}, \texttt{DHS.accounting}), the scalar proof for $5 \le q \le 9$ (\texttt{DHS.smallOrders}), and the scalar-relaxation obstruction for $q \ge 10$ (\texttt{DHS.scalarBoundary}).
+  \item \texttt{lean/AllOrders.lean} formalizes Sections~\ref{sec:core}--\ref{sec:contradiction} (\texttt{Near.fullDefect}, \texttt{Near.deficit}, \texttt{Near.localNet}, \texttt{Near.pointwise}, \texttt{Near.numerous}, \texttt{Near.concentration}, \texttt{Near.collisions}) and proves \texttt{DHS.allOrders}.
 \end{itemize}
-The repository builds with \texttt{-DwarningAsError=true}, contains no \texttt{sorry} or \texttt{native\_decide}, depends exclusively on the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}, and passes independent kernel replay via \texttt{leanchecker --fresh AllOrders}.
+Continuous integration compiles all modules with \texttt{-DwarningAsError=true}, confirms zero \texttt{sorry}s and zero \texttt{native\_decide} calls, verifies that \texttt{DHS.allOrders} depends only on \texttt{[propext, Classical.choice, Quot.sound]}, and runs independent kernel replay via \texttt{leanchecker --fresh AllOrders}.
 
-\section*{Related work}
+\begin{thebibliography}{13}
 
-In recent preprints on finite cases of the Zarankiewicz problem near projective-plane orders, Shmalo~\cite{Shmalo2026} established the $q = 7$ instance $z(50,57) = 400$ (along with exact values for $50 \times n$ matrices) using related weighted counts and missed-column arguments, and Yan~\cite{Yan2026} studied near-plane square Zarankiewicz numbers for small orders $q \in \{5,6,7,8,9\}$. Theorem~\ref{thm:main} gives a self-contained proof of the upper bound for all integers $q \ge 5$ simultaneously.
+\bibitem{Baker1978}
+R.~D. Baker,
+\emph{An elliptic semiplane},
+J.\ Combin.\ Theory Ser.\ A \textbf{25} (1978), no.~2, 193--195.
 
-\begin{thebibliography}{9}
+\bibitem{CHM2024}
+G.~Chen, D.~Horsley, and A.~Mammoliti,
+\emph{Exact values for some unbalanced Zarankiewicz numbers},
+J.\ Graph Theory \textbf{106} (2024), no.~1, 81--109.
 
 \bibitem{DHS2013}
 G.~Dam\'asdi, T.~H\'eger, and T.~Sz\H{o}nyi,
 \emph{The Zarankiewicz problem, cages, and geometries},
 Ann.\ Univ.\ Sci.\ Budapest.\ E\"otv\"os Sect.\ Math.\ \textbf{56} (2013), 3--37.
 
-\bibitem{Furedi1996}
-Z.~F\"uredi,
-\emph{New asymptotics for bipartite Tur\'an numbers},
-J.\ Combin.\ Theory Ser.\ A \textbf{75} (1996), no.~1, 141--144.
+\bibitem{DGH2026}
+S.~Davies, P.~Gill, and D.~Horsley,
+\emph{Improved upper bounds on Zarankiewicz numbers},
+Discrete Math.\ \textbf{349} (2026), no.~5, 114924.
+
+\bibitem{Guy1969}
+R.~K. Guy,
+\emph{A many-facetted problem of Zarankiewicz},
+in \emph{The Many Facets of Graph Theory}, Lecture Notes in Math., vol.~110, Springer, Berlin, 1969, pp.~129--148.
 
 \bibitem{KST1954}
-T.~K\H{o}v\'ari, V.~T.~S\'os, and P.~Tur\'an,
+T.~K\H{o}v\'ari, V.~T. S\'os, and P.~Tur\'an,
 \emph{On a problem of K.~Zarankiewicz},
 Colloq.\ Math.\ \textbf{3} (1954), 50--57.
 
@@ -274,15 +438,35 @@ I.~Reiman,
 \emph{\"Uber ein Problem von K.~Zarankiewicz},
 Acta Math.\ Acad.\ Sci.\ Hungar.\ \textbf{9} (1958), 269--273.
 
+\bibitem{Roman1975}
+S.~Roman,
+\emph{A problem of Zarankiewicz},
+J.\ Combin.\ Theory Ser.\ A \textbf{18} (1975), no.~2, 187--198.
+
 \bibitem{Shmalo2026}
 Y.~Shmalo,
 \emph{Rectangle-free matrices with fifty rows},
 Zenodo preprint (2026), \texttt{doi:10.5281/zenodo.24645933}.
 
-\bibitem{Yan2026}
+\bibitem{Tan2022}
+J.~Tan,
+\emph{An attack on Zarankiewicz's problem},
+arXiv:2203.02283 (2022).
+
+\bibitem{Yan2026a}
 Y.~Yan,
 \emph{Exact Zarankiewicz numbers one above three plane orders},
 Zenodo preprint (2026), \texttt{doi:10.5281/zenodo.23292090}.
+
+\bibitem{Yan2026b}
+Y.~Yan,
+\emph{The Zarankiewicz number $z(44;2)$ equals $302$},
+Zenodo preprint (2026), \texttt{doi:10.5281/zenodo.23489149}.
+
+\bibitem{Zarankiewicz1951}
+K.~Zarankiewicz,
+\emph{Problem P~101},
+Colloq.\ Math.\ \textbf{2} (1951), 301.
 
 \end{thebibliography}
 
