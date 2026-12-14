@@ -122,13 +122,13 @@ lemma localNet (bin : Binary A) (lin : LinearRows A) (dual : LinearRows (fun j i
       ∑ j, ((q-hit A S j) + if j = c then (hit A S c-1)*(q-hit A S c) else 0) := by
     apply sum_le_sum; intro j _
     by_cases e : j = c
-    · subst j; rw [jointSelf bin,if_pos rfl]; linarith
-    rw [if_neg e,add_zero]
+    · subst j; rw [jointSelf bin,ite_eq_left rfl]; linarith
+    rw [ite_eq_right e,add_zero]
     have t := jointBound bin dual S (Ne.symm e)
     by_cases h : joint A S c j = 0
     · rw [h,zero_mul]; exact sub_nonneg.mpr (disj j h)
     · rw [show joint A S c j = 1 by omega,one_mul]
-  rw [sum_add_distrib,sum_ite_eq',if_pos (mem_univ _)] at lim
+  rw [sum_add_distrib,sum_ite_eq',ite_eq_left (mem_univ _)] at lim
   unfold s at need
   linarith only [need,lim,deficit nz bad S keep]
 
@@ -222,10 +222,10 @@ lemma partner (bin : Binary A) (lin : LinearRows A) (dual : LinearRows (fun j i 
     apply sum_congr rfl; intro j _
     simp only [M,mem_filter,mem_univ,true_and]
     by_cases e : j = c
-    · subst j; rw [jointSelf bin,dc,if_pos rfl]; split <;> omega
-    · have := jointBound bin dual univ (Ne.symm e); rw [if_neg e]; split <;> omega
+    · subst j; rw [jointSelf bin,dc,ite_eq_left rfl]; split <;> omega
+    · have := jointBound bin dual univ (Ne.symm e); rw [ite_eq_right e]; split <;> omega
   rw [sum_add_distrib,total,dc,r,sum_ite_mem,univ_inter,sum_const,nsmul_eq_mul,mul_one,
-    sum_add_distrib,sum_const,nsmul_eq_mul,mul_one,card_univ,nz,sum_ite_eq',if_pos (mem_univ _)] at u
+    sum_add_distrib,sum_const,nsmul_eq_mul,mul_one,card_univ,nz,sum_ite_eq',ite_eq_left (mem_univ _)] at u
   have one : (M.card : ℤ) = 1 := by linarith only [u]
   obtain ⟨d,hd⟩ := card_eq_one.mp (show M.card = 1 by omega)
   have iff (j : J) : joint A univ c j = 0 ↔ j = d := by
@@ -237,8 +237,8 @@ lemma partner (bin : Binary A) (lin : LinearRows A) (dual : LinearRows (fun j i 
   have l : ∑ j, (A i j - if j = d then A i j else 0) ≤ ∑ j, joint A univ c j * A i j := by
     apply sum_le_sum; intro j _
     by_cases e : j = d
-    · rw [if_pos e,(iff j).mpr e,zero_mul,sub_self]
-    rw [if_neg e,sub_zero]
+    · rw [ite_eq_left e,(iff j).mpr e,zero_mul,sub_self]
+    rw [ite_eq_right e,sub_zero]
     by_cases v : c = j
     · subst j; rw [off,mul_zero]
     have := jointBound bin dual univ v
@@ -250,7 +250,7 @@ lemma partner (bin : Binary A) (lin : LinearRows A) (dual : LinearRows (fun j i 
     · subst y; simp [off]
     have p := lin y i e
     rcases bin y c with h|h <;> simp [h,p]
-  rw [sum_sub_distrib,sum_ite_eq',if_pos (mem_univ _)] at l
+  rw [sum_sub_distrib,sum_ite_eq',ite_eq_left (mem_univ _)] at l
   change deg A i - A i d ≤ _ at l
   have g : q+2 ≤ deg A i := (mem_filter.mp hi).2
   rcases bin i d with x|x <;> omega
@@ -346,8 +346,8 @@ lemma collisions (bin : Binary A) (lin : LinearRows A) (dual : LinearRows (fun j
     have b := paid j a
     have p := mul_nonneg s (show 0 ≤ hit A H j-1 by omega)
     by_cases eq : j = d
-    · rw [if_pos eq]; omega
-    rw [if_neg eq,add_zero]
+    · rw [ite_eq_left eq]; omega
+    rw [ite_eq_right eq,add_zero]
     have u : hit A H j ≤ hit A T j + joint A H d j := by
       unfold hit joint T; rw [sum_filter,← sum_add_distrib]; apply sum_le_sum; intro i hi
       rcases bin i c with x|x
@@ -358,7 +358,7 @@ lemma collisions (bin : Binary A) (lin : LinearRows A) (dual : LinearRows (fun j
     · have g := mul_le_mul_of_nonneg_right v (show 0 ≤ hit A H j-1 by omega)
       rw [one_mul] at g; omega
     · omega
-  rw [totalHit,sum_add_distrib,sum_add_distrib,sum_ite_eq',if_pos (mem_univ _)] at each
+  rw [totalHit,sum_add_distrib,sum_add_distrib,sum_ite_eq',ite_eq_left (mem_univ _)] at each
   have p := localCount bin lin sub
   have t := mul_le_mul_of_nonneg_right (tc.le.trans few) (show 0 ≤ (H.card : ℤ) by omega)
   linarith only [each,p,t,(show 0 ≤ (T.card : ℤ) by omega)]

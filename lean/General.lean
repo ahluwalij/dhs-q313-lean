@@ -195,15 +195,15 @@ lemma contact (bin : Binary A) (lin : LinearRows A) (dual : LinearRows (fun j i 
     apply sum_le_sum; intro j _
     by_cases e : j = c
     · subst j; simp [hr, hu]
-    · rw [if_neg e]; have hh : u j ≤ 1 := dual c j (Ne.symm e)
+    · rw [ite_eq_right e]; have hh : u j ≤ 1 := dual c j (Ne.symm e)
       rcases bin r j with b|b <;> simp [b, hh]
   have p : ∑ j, u j * A r j ≤ ∑ i, (A i c - if i = y then 1 else 0) := by
     simp only [u, sum_mul, mul_assoc]
     rw [sum_comm]
     apply sum_le_sum; intro i _; rw [← mul_sum]
     by_cases yy : i = y
-    · subst i; rw [if_pos rfl, hy, one_mul]; omega
-    rw [if_neg yy, sub_zero]
+    · subst i; rw [ite_eq_left rfl, hy, one_mul]; omega
+    rw [ite_eq_right yy, sub_zero]
     by_cases e : i = r
     · subst i; simp [hr]
     · have hx := lin i r e
@@ -212,7 +212,7 @@ lemma contact (bin : Binary A) (lin : LinearRows A) (dual : LinearRows (fun j i 
     unfold u deg; rw [sum_comm]; simp only [mul_sum]
   rw [sum_sub_distrib, sum_add_distrib, su] at h
   simp only [sum_add_distrib, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul,
-    mul_one, sum_ite_eq', mem_univ, if_true] at h p
+    mul_one, sum_ite_eq', mem_univ, ite_true] at h p
   simp only [mul_sub, mul_one, sum_sub_distrib, deg, hit] at tight h p
   linarith only [tight,h,p]
 
@@ -246,12 +246,12 @@ lemma covered (bin : Binary A) (lin : LinearRows A) (dual : LinearRows (fun j i 
         ∑ i, (A i c * (deg A i - 1) + if i ∈ L then A i c else 0) := by
       apply sum_le_sum; intro i _
       by_cases e : i = r
-      · subst i; rw [if_pos rfl]; rcases bin r c with b|b <;> simp only [b, mul_zero, zero_mul,
+      · subst i; rw [ite_eq_left rfl]; rcases bin r c with b|b <;> simp only [b, mul_zero, zero_mul,
           mul_one, one_mul] <;> split <;> omega
-      · rw [if_neg e]; have := mind i
+      · rw [ite_eq_right e]; have := mind i
         simp only [le, lowRows, mem_filter, mem_univ, true_and]
         rcases bin i c with b|b <;> simp only [b, mul_zero, zero_mul, mul_one, one_mul] <;> split <;> omega
-    rw [sum_add_distrib, ← mul_sum, sum_ite_eq', if_pos (mem_univ _), sum_add_distrib,
+    rw [sum_add_distrib, ← mul_sum, sum_ite_eq', ite_eq_left (mem_univ _), sum_add_distrib,
       sum_ite_mem, univ_inter] at p
     exact p
   have bound := (hits bin L c).2
@@ -412,7 +412,7 @@ theorem smallOrders (A : I → J → ℤ) (bin : Binary A) (free : NoRectangle A
     have hi : i ∈ L := mem_filter.mpr ⟨mem_univ _,lt.le⟩
     have d : ∑ x ∈ L, ((1:ℤ) + if x = i then 1 else 0) ≤ ∑ x ∈ L, (q+1-deg A x) := by
       apply sum_le_sum; intro x hx; have := low x hx; split <;> subst_vars <;> omega
-    simp only [sum_add_distrib, sum_const, nsmul_eq_mul, mul_one, sum_ite_eq', hi, if_true] at d
+    simp only [sum_add_distrib, sum_const, nsmul_eq_mul, mul_one, sum_ite_eq', hi, ite_true] at d
     have := card_pos.mpr ⟨i,hi⟩; omega
   obtain ⟨Y,yl,cv,sv⟩ := saving bin lin dual hq nz (H := H) (L := L) rfl rfl ht (by omega) mind (by omega)
   let a := hit A Y

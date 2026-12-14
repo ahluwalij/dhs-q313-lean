@@ -40,9 +40,9 @@ lemma neighborhood {A : I → J → ℤ} (bin : Binary A) (lin : LinearRows A)
     intro r _
     by_cases e : r = i
     · subst r
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       exact sum_le_sum fun j _ => by rcases bin i j with b|b <;> simp [b]
-    · rw [if_neg e]; exact lin i r (Ne.symm e)
+    · rw [ite_eq_right e]; exact lin i r (Ne.symm e)
   have rhs : ∑ r ∈ S, (if r = i then deg A i else 1) = (S.card : ℤ) + (deg A i - 1) := by
     calc
       _ = ∑ r ∈ S, ((1:ℤ) + if r = i then (deg A i - 1) else 0) := by
@@ -75,7 +75,7 @@ lemma outside {A : I → J → ℤ} (bin : Binary A) (lin : LinearRows A)
     apply sum_le_sum; intro j _
     by_cases e : j = c
     · subst j; simp [hr, hu]
-    · rw [if_neg e]; have hh : u j ≤ 1 := dual c j (Ne.symm e)
+    · rw [ite_eq_right e]; have hh : u j ≤ 1 := dual c j (Ne.symm e)
       rcases bin r j with b|b <;> simp [b, hh]
   have p : ∑ j, u j * A r j ≤ hit A univ c := by
     simp only [u, sum_mul, mul_assoc]
@@ -90,7 +90,7 @@ lemma outside {A : I → J → ℤ} (bin : Binary A) (lin : LinearRows A)
     unfold u deg; rw [sum_comm]; simp only [mul_sum]
   rw [sum_sub_distrib, sum_add_distrib, su] at h
   simp only [sum_add_distrib, sum_const, card_univ, nsmul_eq_mul, mul_one,
-    sum_ite_eq', mem_univ, if_true] at h
+    sum_ite_eq', mem_univ, ite_true] at h
   simp only [mul_sub, mul_one, sum_sub_distrib, deg, hit] at *
   linarith
 
@@ -147,7 +147,7 @@ lemma full {A : I → J → ℤ} (bin : Binary A) (lin : LinearRows A)
       omega
     · rcases bin i c with b|b <;> simp [e,b]
       omega
-  simp only [sum_add_distrib, ← mul_sum, sum_ite_eq', mem_univ, if_true] at h
+  simp only [sum_add_distrib, ← mul_sum, sum_ite_eq', mem_univ, ite_true] at h
   unfold hit
   rcases bin r c with b|b
   · have t := outside bin lin dual b
